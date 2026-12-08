@@ -1,8 +1,6 @@
 "use client";
 import React, { useState } from "react";
-import axios from 'axios';
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
+import { getPrediction } from './api/client';
 
 export default function Home() {
   const [state, setState] = useState("");
@@ -22,17 +20,15 @@ export default function Home() {
     }
 
     try {
-      const response = await axios.post(`${API_URL}/predict`, { 
-        state: state.toUpperCase() 
-      });
+      const response = await getPrediction({ state: state.toUpperCase() });
       
-      if (response.data.success) {
-        setPrediction(response.data.data);
+      if (response.success) {
+        setPrediction(response.data ?? "");
       } else {
-        setError(response.data.message || "An error occurred");
+        setError(response.message || "An error occurred");
       }
     } catch (error: any) {
-      const errorMessage = error.response?.data?.message || error.message || "Error connecting to the server";
+      const errorMessage = error?.message || error?.error || "Error connecting to the server";
       setError(errorMessage);
       console.error('API Error:', error);
     } finally {
