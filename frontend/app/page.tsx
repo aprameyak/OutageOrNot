@@ -4,6 +4,43 @@ import axios from 'axios';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
 
+const getRiskStyles = (risk: string) => {
+  const r = risk.toLowerCase();
+  if (r.includes("very likely")) {
+    return {
+      container: "bg-red-900/40 border-red-500",
+      badge: "bg-red-500/20 border-red-500 text-red-300",
+      label: "High risk",
+    };
+  }
+  if (r.includes("likely")) {
+    return {
+      container: "bg-orange-900/40 border-orange-500",
+      badge: "bg-orange-500/20 border-orange-500 text-orange-300",
+      label: "Elevated risk",
+    };
+  }
+  if (r.includes("very unlikely")) {
+    return {
+      container: "bg-green-900/40 border-green-500",
+      badge: "bg-green-500/20 border-green-500 text-green-300",
+      label: "Low risk",
+    };
+  }
+  if (r.includes("unlikely")) {
+    return {
+      container: "bg-emerald-900/40 border-emerald-500",
+      badge: "bg-emerald-500/20 border-emerald-500 text-emerald-300",
+      label: "Low risk",
+    };
+  }
+  return {
+    container: "bg-gray-700/50 border-gray-600",
+    badge: "bg-gray-500/20 border-gray-500 text-gray-300",
+    label: "Unknown risk",
+  };
+};
+
 export default function Home() {
   const [state, setState] = useState("");
   const [prediction, setPrediction] = useState("");
@@ -84,7 +121,12 @@ export default function Home() {
             )}
             
             {prediction && (
-              <div className="mt-6 p-4 bg-gray-700/50 border border-gray-600 rounded-lg">
+              <div className={`mt-6 p-4 rounded-lg border ${getRiskStyles(prediction).container}`}>
+                <div className="flex items-center justify-center mb-2">
+                  <span className={`text-xs font-semibold px-3 py-1 rounded-full border ${getRiskStyles(prediction).badge}`}>
+                    {getRiskStyles(prediction).label}
+                  </span>
+                </div>
                 <p className="text-gray-200 text-center whitespace-pre-line">
                   {prediction}
                 </p>
