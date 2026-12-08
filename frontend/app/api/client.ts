@@ -17,6 +17,13 @@ export const getPrediction = async (request: PredictionRequest): Promise<Predict
     return response.data;
   } catch (error) {
     if (error instanceof AxiosError) {
+      if (error.code === 'ECONNABORTED' || error.message?.includes('timeout')) {
+        const timeoutError: ApiError = {
+          error: 'Timeout',
+          message: 'Request timed out. Please try again.',
+        };
+        throw timeoutError;
+      }
       const apiError: ApiError = error.response?.data || {
         error: 'Network Error',
         message: 'Failed to connect to the server',
